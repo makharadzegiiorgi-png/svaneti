@@ -25,18 +25,19 @@ jobs:
         with:
           node-version: 22
 
-      - name: Install dependencies
-        working-directory: ./სვანეთი---გეოგრაფიული-ატლასი
-        run: npm install
-
-      - name: Build
-        working-directory: ./სვანეთი---გეოგრაფიული-ატლასი
-        run: npm run build
+      - name: Build project
+        run: |
+          DIR=$(find . -maxdepth 2 -name "package.json" -not -path "*/node_modules/*" -exec dirname {} \; | head -n 1)
+          echo "Found project directory: $DIR"
+          cd "$DIR"
+          npm install
+          npm run build
+          cp -r dist "$GITHUB_WORKSPACE/site_dist"
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: ./სვანეთი---გეოგრაფიული-ატლასი/dist
+          path: ./site_dist
 
       - name: Deploy to GitHub Pages
         uses: actions/deploy-pages@v4
